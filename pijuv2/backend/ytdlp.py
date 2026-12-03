@@ -7,11 +7,32 @@ from .appwrapper import current_piju_app
 from .downloadinfo import DownloadInfo, DownloadInfoDatabaseSingleton
 
 
+def _thumbnail_rank(thumbnail):
+    """
+    Sort key for a yt-dlp thumbnail dict. 'preference' is optional, so fall back to pixel area;
+    a thumbnail with no preference ranks below any that has one.
+    """
+    preference = thumbnail.get('preference')
+    area = (thumbnail.get('width') or 0) * (thumbnail.get('height') or 0)
+    return (preference if preference is not None else float('-inf'), area)
+
+
 def select_thumbnail(thumbnails):
+    """
+    >>> select_thumbnail([{'url': 'a.jpg', 'preference': None}, {'url': 'b.jpg'}])
+    'b.jpg'
+    >>> select_thumbnail([{'url': 'a.jpg', 'preference': 2}, {'url': 'b.jpg', 'preference': None, 'width': 999}])
+    'a.jpg'
+    >>> select_thumbnail([{'url': 'a.jpg', 'width': 640, 'height': 480}, {'url': 'b.jpg', 'width': 120}])
+    'a.jpg'
+    >>> select_thumbnail([{'url': 'a.webp'}]) is None
+    True
+    """
     best_thumbnail = None
-    for thumbnail in thumbnails:
-        if thumbnail.get('url', '').endswith('.jpg') \
-                and (best_thumbnail is None or thumbnail.get('preference') > best_thumbnail.get('preference')):
+    for thumbnail in thumbnails or []:
+        # yt-dlp lists thumbnails worst-first, so on a tie prefer the later entry
+        if (thumbnail.get('url') or '').endswith('.jpg') \
+                and (best_thumbnail is None or _thumbnail_rank(thumbnail) >= _thumbnail_rank(best_thumbnail)):
             best_thumbnail = thumbnail
     return best_thumbnail['url'] if best_thumbnail else None
 
