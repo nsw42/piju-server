@@ -89,10 +89,10 @@ class FilePlayerControl(Thread):
         if filename.endswith('.mp3'):
             self.current_player = MP3MusicPlayer(self)
             self.current_player.play_song(filename)
+            self.current_player.set_volume(self.parent.current_volume)
         else:
-            self.current_player = MPVMusicPlayer(self)
+            self.current_player = MPVMusicPlayer(self, self.parent.current_volume)
             self.current_player.play_song(filename)
-        self.current_player.set_volume(self.parent.current_volume)
 
     def resume(self):
         """Resume"""
