@@ -32,8 +32,9 @@ class MPVMusicPlayer:
         command = command.encode()
         return command
 
-    def __init__(self, parent):
+    def __init__(self, parent, volume: int):
         self.parent = parent
+        self.initial_volume = volume
         self.ipc_address = '/tmp/piju.mpv-socket'
         self.exe = 'mpv'  # TODO: Config needed?
 
@@ -63,9 +64,9 @@ class MPVMusicPlayer:
                     self.sock.connect(self.ipc_address)
                     connected = True
                 except (FileNotFoundError, ConnectionRefusedError):
-                    logging.debug("No socket found for MPV IPC")
+                    time.sleep(0.05)
             if not connected:
-                logging.debug("Connection timeout")
+                logging.warning("MPV IPC connection timeout: dropped command %s", command)
                 self.sock = None
                 return
 
@@ -78,7 +79,9 @@ class MPVMusicPlayer:
 
     def play_song(self, filepath: str):
         self.sock = None
-        cmd = [self.exe, '--really-quiet', '--no-video', f'--input-ipc-server={self.ipc_address}', filepath]
+        # The volume is set on the command line, not over IPC: mpv's IPC socket may not be ready yet
+        cmd = [self.exe, '--really-quiet', '--no-video', f'--volume={self.initial_volume}',
+               f'--input-ipc-server={self.ipc_address}', filepath]
         logging.debug(f'MPVPlayer._play: {" ".join(cmd)}')
         self.child = subprocess.Popen(cmd, stdout=subprocess.DEVNULL)
         # Ensure we notice when the child finishes:
