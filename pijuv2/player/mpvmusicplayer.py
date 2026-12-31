@@ -99,4 +99,9 @@ class MPVMusicPlayer:
             self.monitor.should_terminate.set()
         if self.child:
             self.child.kill()
+            # Wait for mpv to exit, so it has released the audio device before the next player tries to open it
+            try:
+                self.child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                logging.warning("mpv did not exit within 2s of being killed")
             self.child = None
