@@ -34,7 +34,7 @@ class MPVMusicPlayer:
 
     def __init__(self, parent, volume: int):
         self.parent = parent
-        self.initial_volume = volume
+        self.volume = volume
         self.ipc_address = '/tmp/piju.mpv-socket'
         self.exe = 'mpv'  # TODO: Config needed?
 
@@ -79,8 +79,7 @@ class MPVMusicPlayer:
 
     def play_song(self, filepath: str):
         self.sock = None
-        # The volume is set on the command line, not over IPC: mpv's IPC socket may not be ready yet
-        cmd = [self.exe, '--really-quiet', '--no-video', f'--volume={self.initial_volume}',
+        cmd = [self.exe, '--really-quiet', '--no-video', f'--volume={self.volume}',
                f'--input-ipc-server={self.ipc_address}', filepath]
         logging.debug(f'MPVPlayer._play: {" ".join(cmd)}')
         self.child = subprocess.Popen(cmd, stdout=subprocess.DEVNULL)
@@ -94,6 +93,7 @@ class MPVMusicPlayer:
 
     def set_volume(self, volume):
         logging.debug(f"MPVPlayer.set_volume {volume}")
+        self.volume = volume
         self._send_command(MPVMusicPlayer.encode_command(['set_property', 'volume', volume]))
 
     def stop(self):
