@@ -300,6 +300,10 @@ class MPyg321Player:
         """Quits the player"""
         self.player.sendline("QUIT")
         self.status = PlayerStatus.QUITTED
+        # Wait for the player to exit, so it has released the audio device before the next player tries to open it.
+        # The output thread ends when it sees EOF, i.e. when the player has exited.
+        self.output_processor.join(timeout=2)
+        self.player.close(force=True)
 
     def jump(self, pos):
         """Jump to position"""
