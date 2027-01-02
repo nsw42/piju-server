@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from pijuv2.backend.appfactory import create_app
+from pijuv2.backend.playerctrl import play_downloaded_files
 from pijuv2.backend.serialize import clear_cached_responses
 from pijuv2.backend.workrequests import WorkRequests
 from pijuv2.database.database import Database, DatabaseAccess, NotFoundException
@@ -398,3 +399,17 @@ def test_queue_url_accepted_in_server_mode(test_app, client):
     assert response.status_code == 204
     request = test_app.work_queue.get_nowait()
     assert request[:2] == (WorkRequests.FETCH_FROM_YOUTUBE, 'https://youtu.be/xyz')
+
+
+def test_failed_youtube_fetch_reports_idle(test_app):
+    with patch('pijuv2.backend.workthread.fetch_audio', side_effect=FileNotFoundError('yt-dlp')), \
+            patch.object(test_app, 'send_now_playing_update') as mock_notify:
+        test_app.worker.process_request((WorkRequests.FETCH_FROM_YOUTUBE, 'https://example.com/v', '/tmp', None))
+    assert test_app.worker.current_status == 'Idle'
+    assert mock_notify.call_count == 2  # 'Fetching ...', then 'Idle'
+
+
+def test_failed_youtube_play_keeps_queue(test_app):
+    with patch.object(test_app.file_player, 'clear_queue') as mock_clear:
+        play_downloaded_files(test_app, [])
+    mock_clear.assert_not_called()
