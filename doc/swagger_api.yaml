@@ -1025,7 +1025,7 @@ paths:
       description: >
         Pulls the latest version from the git upstream of the branch the server is running from
         (fast-forward only). If anything changed, the response is sent and then, in the background,
-        dependencies are reinstalled (if requirements.txt changed) and the server restarts via run.sh,
+        dependencies are reinstalled (if pyproject.toml changed) and the server restarts via run.sh,
         which also applies any database migrations. Progress is reported in WorkerStatus; the new
         version is visible as ServerVersion once the server is back.
       responses:

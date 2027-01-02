@@ -21,7 +21,7 @@ git clone https://github.com/nsw42/piju-server.git
 cd piju-server
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### Create a configuration file
@@ -98,7 +98,7 @@ curl -X POST http://piju:5000/update
 ```
 
 This pulls the latest version (fast-forward only, so local changes that conflict will cause it to
-fail), reinstalls the Python dependencies if `requirements.txt` changed, and restarts the server
+fail), reinstalls the Python dependencies if `pyproject.toml` changed, and restarts the server
 via `run.sh` (which upgrades the database schema if necessary).
 
 ### Update the database

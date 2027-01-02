@@ -1,12 +1,1 @@
-alembic
-cachelib
-flake8
-Flask
-Flask-SQLAlchemy
-flask-sock
-json5
-mutagen
-Pillow
-pexpect
-requests
-SQLAlchemy>=2.0
+-e .

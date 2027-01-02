@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pijuv2"
+version = "2.0.0"
+description = "PiJu music server"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic",
+    "cachelib",
+    "Flask",
+    "Flask-SQLAlchemy",
+    "flask-sock",
+    "json5",
+    "mutagen",
+    "Pillow",
+    "pexpect",
+    "requests",
+    "SQLAlchemy>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["flake8", "pytest"]
+
+[tool.setuptools.packages.find]
+include = ["pijuv2*"]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+pythonpath = ["."]
+testpaths = ["test", "pijuv2"]
+norecursedirs = ["pijuv2/database/alembic"]
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+
+[tool.pylint.format]
+max-line-length = 120
