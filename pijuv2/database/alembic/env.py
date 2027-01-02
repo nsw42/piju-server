@@ -6,7 +6,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
-import schema
+import schema  # ty: ignore[import-not-found]  # found via prepend_sys_path in alembic.ini
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -79,6 +79,7 @@ def scan_mp3(absolute_path: Path) -> Tuple[Track | None, Album | None, Artwork |
     if not mp3.tags:
         logging.warning(f"{absolute_path}: no MP3 tags found. Skipping file.")
         return None, None, None
+    assert mp3.info  # mutagen always sets info once the file has loaded
 
     artwork_path = find_coverart_file(absolute_path)
     artwork_blob = None if artwork_path else get_image_tag_value(mp3)

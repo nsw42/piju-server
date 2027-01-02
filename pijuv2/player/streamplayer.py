@@ -144,6 +144,7 @@ class StreamPlayer(PlayerInterface):
         # -nodisp: disable graphical display
         # -vn: disable video
         # -sn: disable subtitles
+        assert self.currently_playing_url
         if self.player_subprocess:
             self._stop()
         cmd = ['ffplay', '-nodisp', '-vn', '-sn',

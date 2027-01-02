@@ -341,8 +341,8 @@ def build_pagination(base_url: str, offset: int, limit: int, total: int) -> Dict
     """
     def page_link(page_offset):
         args = request.args.to_dict()
-        args[ARG_NAME_OFFSET] = page_offset
-        args[ARG_NAME_LIMIT] = limit
+        args[ARG_NAME_OFFSET] = str(page_offset)
+        args[ARG_NAME_LIMIT] = str(limit)
         return base_url + '?' + urlencode(args)
 
     return {
@@ -727,6 +727,7 @@ def queue_get():
 
 def queue_data_for_websocket_client(client: QueueWebSocketClient) -> list[Any]:
     if client.mode == PlaybackMode.BROWSER:
+        assert client.session_id  # always set for browser-mode clients
         return format_queue(get_browser_queue_by_session_id(client.session_id))
     return get_server_queue()
 
