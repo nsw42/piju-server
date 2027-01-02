@@ -3,7 +3,6 @@ import logging
 import os.path
 from queue import Queue, Empty
 from threading import Thread
-import time
 from typing import Iterable, List
 
 from .mp3player import MP3MusicPlayer
@@ -64,7 +63,7 @@ class FilePlayerControl(Thread):
                 case ControlAction.PAUSE:
                     self.pause()
                 case ControlAction.PLAY:
-                    self.play(arg1, arg2)
+                    self.play(arg1)
                 case ControlAction.RESUME:
                     self.resume()
                 case ControlAction.SET_VOLUME:
@@ -78,13 +77,11 @@ class FilePlayerControl(Thread):
         if self.current_player:
             self.current_player.pause()
 
-    def play(self, filename: str, wait_for_old_player: bool):
+    def play(self, filename: str):
         """Play the given file"""
         logging.debug(f"FilePlayerControl.play {filename}")
         self.now_playing = filename
-        was_playing = self.stop()
-        if was_playing and wait_for_old_player:
-            time.sleep(1)
+        self.stop()
         logging.debug(f"Playing {filename}")
         if filename.endswith('.mp3'):
             self.current_player = MP3MusicPlayer(self)
@@ -106,14 +103,12 @@ class FilePlayerControl(Thread):
         if self.current_player:
             self.current_player.set_volume(volume)
 
-    def stop(self) -> bool:
-        """Stop the music player"""
+    def stop(self):
+        """Stop the music player, waiting for it to release the audio device"""
         logging.debug("FilePlayerControl.stop")
-        if not self.current_player:
-            return False
-        self.current_player.stop()
-        self.current_player = None
-        return True
+        if self.current_player:
+            self.current_player.stop()
+            self.current_player = None
 
     # callbacks
 
@@ -227,8 +222,7 @@ class FilePlayer(PlayerInterface):
 
     def play_from_real_queue_index(self,
                                    index,
-                                   trackid: int | None = None,
-                                   wait_for_old_player: bool = True):
+                                   trackid: int | None = None):
         """
         Play from the given index
         trackid, if given, acts as a sanity check that the desired track is going to be played.
@@ -251,7 +245,7 @@ class FilePlayer(PlayerInterface):
         started = False
         while 0 <= index < len(self.queue):
             logging.debug("play_from_real_queue_index: %d: %s", index, self.queue[index].filepath)
-            started = self._play_song(self.queue[index].filepath, wait_for_old_player)
+            started = self._play_song(self.queue[index].filepath)
             if started:
                 self.current_track_index = index
                 self.current_status = 'playing'
@@ -261,21 +255,20 @@ class FilePlayer(PlayerInterface):
         self.stop()
         return False
 
-    def _play_song(self, filename: str, wait_for_old_player: bool) -> bool:
+    def _play_song(self, filename: str) -> bool:
         if not os.path.isfile(filename):
             logging.warning(f"Skipping missing file {filename}")
             return False
-        self.control_thread.queue_action(ControlAction.PLAY, filename, wait_for_old_player)
+        self.control_thread.queue_action(ControlAction.PLAY, filename)
         return True
 
-    def next(self, wait_for_old_player=True):
+    def next(self):
         # play the next song in the queue
         if self.current_track_index is None:
             return
         logging.debug("FilePlayer.next")
         if self.current_track_index + 1 < len(self.queue):
-            self.play_from_real_queue_index(self.current_track_index + 1,
-                                            wait_for_old_player=wait_for_old_player)
+            self.play_from_real_queue_index(self.current_track_index + 1)
         else:
             self.stop()
             self.clear_queue()
@@ -324,4 +317,4 @@ class FilePlayer(PlayerInterface):
     def on_music_end(self):
         # maybe flush the queue at the end??
         logging.debug("FilePlayer.on_music_end")
-        self.next(wait_for_old_player=False)
+        self.next()

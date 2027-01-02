@@ -133,6 +133,11 @@ class StreamPlayer(PlayerInterface):
         """
         if self.player_subprocess:
             self.player_subprocess.terminate()
+            # Wait for ffplay to exit, so it has released the audio device before another player tries to open it
+            try:
+                self.player_subprocess.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                logging.warning("ffplay did not exit within 2s of being terminated")
         self.player_subprocess = None
 
     def _play(self):

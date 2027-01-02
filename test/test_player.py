@@ -53,7 +53,7 @@ def test_set_queue_starts_playing__file_exists(mock_isfile, mock_control_thread)
     # Assert
     assert player.current_status == 'playing'
     assert player.current_track.trackid == 12345
-    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, 'fileexists.mp3', True)
+    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, 'fileexists.mp3')
 
 
 @patch('pijuv2.player.fileplayer.os.path.isfile')
@@ -74,7 +74,7 @@ def test_set_queue_starts_playing__two_files_in_queue(mock_isfile, mock_control_
     # Assert
     assert player.current_status == 'playing'
     assert player.current_track.trackid == 456
-    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, 'exists.mp3', True)
+    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, 'exists.mp3')
 
 
 @patch('pijuv2.player.fileplayer.os.path.isfile')
@@ -96,7 +96,7 @@ def test_play_from_real_queue_index__off_by_one(mock_isfile, mock_control_thread
     assert player.current_status == 'playing'
     assert player.current_track_index == 1
     assert player.current_track.trackid == 234
-    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, '2.mp3', True)
+    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, '2.mp3')
 
 
 @patch('pijuv2.player.fileplayer.os.path.isfile')
@@ -118,4 +118,4 @@ def test_play_from_real_queue_index__off_by_one_the_other_way(mock_isfile, mock_
     assert player.current_status == 'playing'
     assert player.current_track_index == 0
     assert player.current_track.trackid == 123
-    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, '1.mp3', True)
+    mock_control_thread().queue_action.assert_called_with(ControlAction.PLAY, '1.mp3')
