@@ -39,7 +39,7 @@ See <https://app.swaggerhub.com/apis/nwalker/piju/1.0#/>
 
 ## Dependencies
 
-See <requirements.txt> ; install them with `pip install -r requirements.txt`
+Declared in <pyproject.toml>; install them with `pip install -e .` (add `'.[dev]'` for flake8 and pytest)
 
 ## Backlog
 

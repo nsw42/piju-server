@@ -5,3 +5,4 @@ bin
 lib
 share
 .venv
+*.egg-info

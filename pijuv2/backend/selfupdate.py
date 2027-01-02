@@ -4,7 +4,7 @@ Update the server to the latest version from its git upstream, and restart it.
 The server is deployed as a git clone (see doc/deploy.md), so updating is:
   1. `git pull --ff-only` from the upstream of the current branch (done synchronously by the
      route handler, so that the client gets to hear about failures)
-  2. `pip install -r requirements.txt`, if requirements.txt changed
+  2. `pip install -e .`, if the dependencies (pyproject.toml) changed
   3. re-exec `run.sh`, which applies any database migrations before starting the server.
      Re-exec keeps the same PID, so the init system's pidfile remains valid.
 """
@@ -18,7 +18,7 @@ from typing import Callable
 
 REPO_DIR = Path(__file__).resolve().parents[2]
 RUN_SCRIPT = REPO_DIR / 'run.sh'
-REQUIREMENTS_FILE = 'requirements.txt'
+DEPENDENCY_FILES = ('pyproject.toml', 'requirements.txt')
 PLAYER_STOP_TIMEOUT = 5  # seconds
 
 
@@ -59,12 +59,12 @@ def pull_latest() -> tuple[str, str]:
     return old_head, new_head
 
 
-def file_changed(old_head: str, new_head: str, filename: str) -> bool:
-    return git('diff', '--name-only', old_head, new_head, '--', filename) != ''
+def file_changed(old_head: str, new_head: str, *filenames: str) -> bool:
+    return git('diff', '--name-only', old_head, new_head, '--', *filenames) != ''
 
 
 def install_requirements():
-    child = subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', REQUIREMENTS_FILE],
+    child = subprocess.run([sys.executable, '-m', 'pip', 'install', '-e', '.'],
                            cwd=REPO_DIR, capture_output=True, text=True, check=False)
     if child.returncode != 0:
         raise UpdateException(f"pip install failed: {child.stderr.strip()}")
@@ -100,7 +100,7 @@ def install_and_restart(app, old_head: str, new_head: str, set_status: Callable[
     Runs on the worker thread. Errors are logged and reported via set_status; they do not propagate.
     """
     try:
-        if file_changed(old_head, new_head, REQUIREMENTS_FILE):
+        if file_changed(old_head, new_head, *DEPENDENCY_FILES):
             set_status('Updating: installing dependencies')
             install_requirements()
         set_status('Updating: restarting')
