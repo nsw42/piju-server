@@ -8,7 +8,7 @@ import enum
 from functools import lru_cache
 import os.path
 import threading
-from typing import Any, Dict, NamedTuple, Optional, Sequence, overload
+from typing import Any, Dict, NamedTuple, Optional, Sequence
 
 from .routeconsts import RouteConstants
 from ..database.database import Database
@@ -23,35 +23,21 @@ class InformationLevel(enum.Enum):
     ALL_INFO = 3
     DEBUG_INFO = 4  # All Info plus information that's not normally exposed via the API (eg file paths)
 
-    @overload
     @staticmethod
-    def from_string(info: str) -> 'InformationLevel':  # type: ignore
-        ...
-
-    @overload
-    @staticmethod
-    def from_string(info: str, default: 'InformationLevel') -> 'InformationLevel':
-        ...
-
-
-def information_level_from_string(info: str,
-                                  default: InformationLevel = InformationLevel.LINKS) -> InformationLevel:
-    info = info.lower()
-    if info == 'none':
-        return InformationLevel.NO_INFO
-    elif info == 'links':
-        return InformationLevel.LINKS
-    elif info == 'summary':
-        return InformationLevel.SUMMARY
-    elif info == 'all':
-        return InformationLevel.ALL_INFO
-    elif info == 'debug':
-        return InformationLevel.DEBUG_INFO
-    else:
-        return default
-
-
-InformationLevel.from_string = information_level_from_string
+    def from_string(info: str, default: 'InformationLevel | None' = None) -> 'InformationLevel':
+        info = info.lower()
+        if info == 'none':
+            return InformationLevel.NO_INFO
+        elif info == 'links':
+            return InformationLevel.LINKS
+        elif info == 'summary':
+            return InformationLevel.SUMMARY
+        elif info == 'all':
+            return InformationLevel.ALL_INFO
+        elif info == 'debug':
+            return InformationLevel.DEBUG_INFO
+        else:
+            return InformationLevel.LINKS if default is None else default
 
 
 class LibraryVersion(NamedTuple):

@@ -19,6 +19,7 @@ def scan_m4a(absolute_path: Path) -> Tuple[Track | None, Album | None, Artwork |
     if not mp4.tags:
         logging.warning(f"No M4A tags found in file '{absolute_path}'")
         return None, None, None
+    assert mp4.info  # mutagen always sets info once the file has loaded
 
     def get_tag_value(keys):
         for key in keys:

@@ -175,12 +175,12 @@ class PlayerStatus(Enum):
 
 class MPyg321Player:
     """Main class for mpg321 player management"""
-    player = None
+    player: pexpect.spawn
     player_name = "mpg123"
-    player_version = None
+    player_version: tuple[int, ...]
     current_volume = None
     status = None
-    output_processor = None
+    output_processor: Thread
     song_path = ""
     loop = False
     performance_mode = True
@@ -222,6 +222,7 @@ class MPyg321Player:
             re.compile(r"mpg321 version ([0-9.]+)")
         ]
         version_process.expect(suitable_versions)
+        assert version_process.match
         try:
             self.player_name = valid_player
             self.player_version = tuple(map(int, version_process.match.group(1).split('.')))  # e.g. (1, 30, 2)
@@ -235,7 +236,7 @@ class MPyg321Player:
         args = "--remote" if self.player_name == "mpg123" else "-R test"
         logging.debug('mpyg321 player %s args %s', player, args)
         self.player = pexpect.spawn(str(player) + " " + args)
-        self.player.delaybeforesend = None
+        self.player.delaybeforesend = None  # ty: ignore[invalid-assignment]  # pexpect documents None as "no delay"
         self.status = PlayerStatus.INSTANCIATED
 
     def process_output(self):
@@ -257,6 +258,7 @@ class MPyg321Player:
             elif action == MpgOutputAction.ERROR:
                 self.on_error()
             elif action == MpgOutputAction.FRAME_UPDATE:
+                assert self.player.match
                 self.on_frame_decoding_update_int(self.player.match.group(3))
             elif action == MpgOutputAction.INFORMATION:
                 # print("Information:", self.player.match.group(0))
