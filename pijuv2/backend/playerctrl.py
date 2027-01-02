@@ -26,11 +26,13 @@ def add_track_to_queue(track: Track):
     current_piju_app.current_player.add_to_queue(track.Filepath, track.Id, track.Artist, track.Title, artwork_uri)
 
 
-def play_downloaded_files(app, download_info: Iterable[DownloadInfo]):
+def play_downloaded_files(app, download_info: list[DownloadInfo]):
     """
     A callback after an audio URL has been downloaded - executed within the
     context of WorkerThread, so cannot rely on accessing current_app
     """
+    if not download_info:
+        return  # the download failed: keep the existing queue
     select_player(app, app.file_player)
     app.current_player.clear_queue()
     queue_downloaded_files(app, download_info)
@@ -48,7 +50,7 @@ def queue_downloaded_files(app, download_info: Iterable[DownloadInfo]):
                                         one_download.fake_trackid,
                                         one_download.artist, one_download.title,
                                         one_download.artwork)
-    current_piju_app.send_now_playing_update()
+    app.send_now_playing_update()
 
 
 def select_player(app, desired_player) -> bool:

@@ -33,12 +33,22 @@ class WorkerThread(threading.Thread):
 
     def run(self):
         print(f"WorkerThread: id={threading.get_native_id()} ident={threading.current_thread().ident}")
+        self.set_current_status('Idle')
         while True:
-            self.set_current_status('Idle')
             request = self.work_queue.get()
             self.process_request(request)
 
     def process_request(self, request):
+        # Always end by reporting Idle, even on failure, so clients can clear any busy indicator,
+        # and never let an exception escape, as that would kill the (only) worker thread
+        try:
+            self._process_request(request)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logging.exception(f"Work request {request[0]} failed")
+        finally:
+            self.set_current_status('Idle')
+
+    def _process_request(self, request):
         with self.app.app_context():
             with DatabaseAccess() as db:
                 match request[0]:
